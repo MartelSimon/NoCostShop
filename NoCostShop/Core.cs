@@ -59,6 +59,20 @@ namespace NoCostShop
         /// </summary>
         private const int DisabledPriceCost = 1;
 
+        #region Scene Constants
+
+        /// <summary>
+        /// Build index for the main menu scene, used to clear scene-specific references.
+        /// </summary>
+        private const int MainMenuSceneBuildIndex = 0;
+
+        /// <summary>
+        /// Build index for the main gameplay scene, used to know when game systems are available.
+        /// </summary>
+        private const int BaseSceneBuildIndex = 1;
+
+        #endregion
+
         /// <summary>
         /// Tracks all observed shop item UI instances so their values and labels can be refreshed.
         /// </summary>
@@ -98,6 +112,11 @@ namespace NoCostShop
         /// Remembers the last coin option state so the mod only rewrites items when the setting changes.
         /// </summary>
         private bool _lastDisableCoinCost = false;
+
+        /// <summary>
+        /// Used to execute the shop logic each time the scene change.
+        /// </summary>
+        private bool _hasRanOnce = false;
 
         /// <summary>
         /// Registers mod metadata and initializes the configuration options exposed to players.
@@ -206,8 +225,11 @@ namespace NoCostShop
             if (price == DisabledPriceCost)
                 price = 0;
 
-            shopItem.txtXpToUnlock.SetText(string.Format(originalXpText, xp));
-            shopItem.txtPrice.SetText(string.Format(originalPriceText, price));
+            if (originalXpText is not null)
+                shopItem.txtXpToUnlock.SetText(string.Format(originalXpText, xp));
+
+            if (originalPriceText is not null)
+                shopItem.txtPrice.SetText(string.Format(originalPriceText, price));
         }
 
         /// <summary>
@@ -254,14 +276,12 @@ namespace NoCostShop
             if (originalPriceText is null)
                 SetOriginalPriceText();
 
-            if (originalXpText is null || originalPriceText is null)
-                return;
-
             var currentDisableXpCost = OptionsManager.Instance.GetConfigOptionValue<bool>(OptionType.DisableXpCost);
             var currentDisableCoinCost = OptionsManager.Instance.GetConfigOptionValue<bool>(OptionType.DisableCoinCost);
 
-            if (currentDisableXpCost != _lastDisableXpCost || currentDisableCoinCost != _lastDisableCoinCost)
+            if (currentDisableXpCost != _lastDisableXpCost || currentDisableCoinCost != _lastDisableCoinCost || !_hasRanOnce)
             {
+                _hasRanOnce = true;
                 _lastDisableXpCost = currentDisableXpCost;
                 _lastDisableCoinCost = currentDisableCoinCost;
 
@@ -380,6 +400,23 @@ namespace NoCostShop
             private static void Prefix(ComputerShop __instance)
             {
                 computerShop = __instance;
+            }
+        }
+
+        /// <summary>
+        /// Resets cached scene references when the player leaves gameplay and returns to the main menu.
+        /// </summary>
+        /// <param name="buildIndex">Build index of the scene that was loaded.</param>
+        /// <param name="sceneName">Name of the loaded scene provided by MelonLoader.</param>
+        public override void OnSceneWasLoaded(int buildIndex, string sceneName)
+        {
+            if (buildIndex == MainMenuSceneBuildIndex)
+            {
+                // Clear scene-specific references when returning to the main menu.
+                shopItems.Clear();
+                cartItems.Clear();
+                itemDict.Clear();
+                _hasRanOnce = false;
             }
         }
     }
