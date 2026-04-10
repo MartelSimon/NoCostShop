@@ -73,10 +73,11 @@ All settings are available in-game through the modular menu.
 The mod **does not set prices to true zero internally**.
 
 Instead:
-- Internal value → `1`
-- Displayed value → `0`
+- XP unlock cost → `0` - The game can tolerate XP being 0 on the backend. `1` will lock a fresh save out of all items.
+- Coin price internal value → `1`
+- Coin price displayed value → `0`
 
-This is required because the game **cannot process orders with a price of `0`**, and setting it directly would break checkout.
+This is required because the game **cannot process orders with a coin price of `0`**, and setting it directly would break checkout.
 
 ---
 

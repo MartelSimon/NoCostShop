@@ -49,8 +49,10 @@ namespace NoCostShop
 
         /// <summary>
         /// Internal replacement XP value used when XP costs are disabled.
+        /// Unlike coin prices, XP can safely be set to 0.
+        /// If this is set to 1, users are locked out of ALL items on a fresh save, rendering the mod useless.
         /// </summary>
-        private const int DisabledXpCost = 1;
+        private const int DisabledXpCost = 0;
 
         /// <summary>
         /// Internal replacement coin value used when prices are disabled.
